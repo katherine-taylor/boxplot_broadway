@@ -1,0 +1,85 @@
+---
+title: "Data Representation"
+author: "Katherine Taylor"
+date: today
+format: html
+---
+
+
+```{r}
+#| label: libraries
+#| include: false
+
+library(tidyverse)
+library(rvest)
+library(lubridate)
+library(janitor)
+library(here)
+```
+
+# Read in Data
+
+```{r}
+#| label: scrape page
+#| eval: false
+
+# create list of week ending dates
+# all sundays between 5/28/23 and 5/19/24
+dates <- seq(ymd("2023-05-28"), ymd("2024-05-19"), by = "1 week")
+
+read_grosses <- function(date) {
+  one_week <- read_html(paste0("https://playbill.com/grosses?week=", date, sep = ""))
+  return(one_week)
+}
+
+broadway <- map(dates, read_grosses)
+
+```
+
+# Extract table
+
+```{r}
+
+get_grosses_tbl <- function(week){
+    grosses_weekly <- week |> 
+        html_element("body") |>
+        html_table()
+    return(grosses_weekly)
+}
+
+grosses_raw_df <- map(broadway, get_grosses_tbl) |> 
+    list_rbind()
+
+write_csv(grosses_raw_df, here("inputs","data","grosses_raw_df.csv"))
+```
+
+# Clean up table
+
+```{r}
+#| label: data cleaning
+
+grosses_df <- grosses_raw_df |> 
+    rename(show = X1, week_gross = X2, diff_gross = X3, avg_ticket = X4, seats_sold = X5, performances = X6, p_cap = X7, diff_p_cap = X8) |> 
+    mutate(
+            diff_gross = str_replace(diff_gross, "^-\\$(.*)$", "$-\\1"),
+            top_ticket = str_split_i(avg_ticket, "\n ",2),
+            avg_ticket = str_split_i(avg_ticket, "\n", 1),
+            theater_seats = str_split_i(seats_sold, "\n ", 2),
+            seats_sold = str_split_i(seats_sold, "\n ", 1),
+            previews = str_split_i(performances, "\n ",2),
+            performances = str_split_i(performances, "\n ",1 ),
+            theater = str_split_i(show, "\n",3),
+            show = str_split_i(show,"\n ",1 ),
+            across(c(week_gross, diff_gross, avg_ticket, top_ticket, seats_sold, theater_seats, previews, performances, p_cap, diff_p_cap), parse_number), 
+            across(c(week_gross, diff_gross, avg_ticket, top_ticket, seats_sold, theater_seats, previews, performances, p_cap, diff_p_cap), \(x) round(x, digits = 2)),
+            show = str_trim(show),
+            theater = str_trim(theater)
+    )
+```
+
+
+```{r}
+#| label: save clean data
+
+write_csv(grosses_df, here("outputs","data","grosses_clean.csv"))
+```
