@@ -47,6 +47,7 @@ There is too much going on -- need to remove some shows, going to remove shows t
 #| label: boxplot round 2
 
 grosses_df |> 
+    # organize data
     group_by(show) |> 
     summarise(total_weeks = n()) |> 
     arrange(desc(total_weeks)) |> 
@@ -54,13 +55,16 @@ grosses_df |>
     ungroup() |> 
     left_join(grosses_df, "show") |> 
     select(show, seats_sold) |> 
+    # create plot
     ggplot(aes(x = seats_sold, y = reorder(show, seats_sold, FUN = median))) +
     stat_boxplot(geom ='errorbar') +
     geom_boxplot() +
+    # modify plot
     scale_y_discrete(labels = label_wrap(20)) +
     theme_light() +
-    labs(x = "Weekly Seats Sold", y = "Broadway Show", title = "Wicked has the highest average attendance of all 52 week Broadway shows", subtitle = "Weekly seats sold by show", caption = "Data from broadwayleague.com, shows with 52 weeks of running only")
+    labs(x = "Weekly Seats Sold", y = "Broadway Show", title = str_wrap("Wicked has the highest average attendance of all 52 week Broadway shows",60), subtitle = "Weekly seats sold by show", caption = "Data from broadwayleague.com, shows with 52 weeks of running only")
 ```
+
 
 This is a much more manageable number of shows to analyze, I'm going to go ahead and create a new dataframe so I don't have to repeat this logic.
 
@@ -75,14 +79,28 @@ grosses_52_df <- grosses_df |>
     left_join(grosses_df, "show")
 ```
 
+```{r}
+#| label: stats for boxplot 2
+#| echo: false
+box_stats <- boxplot(seats_sold ~ show, data = grosses_52_df)$stats |> 
+    t() |> 
+    round(0) |> 
+    data.frame() |> 
+    rename(lower_extreme = X1, lower_quartile = X2, median = X3, upper_quartile = X4, upper_extreme = X5) |> 
+    mutate(show = unique(grosses_52_df$show)) |> 
+    mutate(irq = upper_quartile - lower_quartile)
+```
+
 I think that number of tickets sold is likely a function of the number of seats in a theater. 
 
 ```{r}
 #| label: scatterplot of seats vs seats sold
 grosses_52_df |> 
     ggplot(aes(x = theater_seats, y = seats_sold)) +
-    geom_point() +
-    geom_smooth(method = lm, se = TRUE)
+    geom_point(aes(color = show)) +
+    geom_smooth(method = lm, se = TRUE) +
+    theme_light() +
+    labs(x = "Number of Seats in Theater", y = "Weekly Seats Sold", title = "Seats sold is highly correlated with seats in the theater ", subtitle = "Weekly seats sold by seats in theater", caption = "Data from broadwayleague.com, shows with 52 weeks of running only")
 
 ```
 
@@ -94,6 +112,7 @@ grosses_52_df_res <- grosses_52_df |>
     mutate(seats_sold_res = lm(seats_sold ~ theater_seats)$residuals)
 ```
 
+Then we can make a new boxplot plotting the residuals instead of the actual values. 
 
 ```{r}
 #| label: boxplot round 3
@@ -101,9 +120,25 @@ grosses_52_df_res |>
     ggplot(aes(x = seats_sold_res, y = reorder(show, seats_sold_res, FUN = median))) +
     stat_boxplot(geom ='errorbar') +
     geom_boxplot() +
+    geom_vline(xintercept = 0, color = "red")+
     scale_y_discrete(labels = label_wrap(20)) +
     theme_light() +
     labs(x = "Weekly Seats Sold (Residual)", y = "Broadway Show", title = "Taking theater size into account, Hamilton sells the most tickets", subtitle = "Weekly seats sold by show, conditioned on theater size", caption = "Data from broadwayleague.com, shows with 52 weeks of running only")
+```
 
+```{r}
+#| label: stats for boxplot 3
+#| echo: false
+box3_stats <- boxplot(seats_sold_res ~ show, data = grosses_52_df_res)$stats |> 
+    t() |> 
+    round(0) |> 
+    data.frame() |> 
+    rename(lower_extreme = X1, lower_quartile = X2, median = X3, upper_quartile = X4, upper_extreme = X5) |> 
+    mutate(show = unique(grosses_52_df$show))
+```
 
+Let's export this dataframe so we can run a linear regression.
+
+```{r}
+write_csv(grosses_52_df_res, here("outputs","data","grosses_52_res.csv"))
 ```

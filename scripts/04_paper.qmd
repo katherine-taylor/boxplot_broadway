@@ -1,0 +1,40 @@
+---
+title: "What Broadway shows are really filling their seats?"
+author: "Katherine Taylor"
+date: today
+format: pdf
+---
+
+# Introduction
+
+## Research Question
+
+## FINE (Feasible, Interesting, Novel, Ethical)
+
+# Data Collection
+
+## Data Organization
+
+# Data Representation
+
+# Data Analysis
+
+![Boxplot of weekly seats sold by Broadway show](/Users/katherine/Documents/teaching/lessons/literacy/boxplot-broadway/outputs/figures/boxplot_1.png){#fig-boxplot-1}
+ 
+ @fig-boxplot-1 shows boxplots of the weekly number of seats sold by Broadway show. Wicked has the highest median attendance out of all Broadway shows that played for 52 weeks in the 2023-24 season, at 14,566 weekly seats sold. High attendance at Wicked is likely due to the 2023-24 season being the 20th anniversary season for Wicked on Broadway. Both Disney musicals, Aladdin and The Lion King, sold very similar number of tickets, with medians of 13,081 and 13,062 respectively. For all intensive purposes these amounts are close to identical, while Aladdin did have a few weeks with outliers higher than The Lion King. Hamilton has the most consistent weekly seats sold, with the smallest interquartile range of 163 seats. Interestingly, Hamilton lags behind The Cursed Child on median weekly seats sold, with The Cursed Child having one of the largest interquartile ranges of 1,168. After Moulin Rouge, there is a fairly significant drop off in terms of weekly seats sold. & Juliet and SIX: The Musical have almost identical distributions, with the median weekly seats sold differing by only 66 seats. The fact that Aladdin/The Lion King and SIX/& Juliet have similar distributions suggest that these shows may serve as complements, where the audience population is overlapping. I would have thought that Hadestown, given it's popularity, and original cast still performing for most of the season, would have sold more seats. However, the number of seats sold is highly dependent on the number of seats in a theater, so looking at seats sold vs. seats available would help contextualize these numbers. 
+
+![Scatterplot showing correlation of number of seats in a theater with weekly seats sold](/Users/katherine/Documents/teaching/lessons/literacy/boxplot-broadway/outputs/figures/scatterplot.png){#fig-scatterplot}
+
+@fig-scatterplot shows the relationship between the number of seats in a theater with the weekly seats sold. Unsurprisingly, theater size and weekly seats sold are highly correlated. There is a strong positive correlation between number of seats in a theater and weekly seats sold. Given that most shows were in the same theater for the 2023-24 season, points from the same Broadway show tend to be in vertical lines. Wicked is the only show with variable amounts of seats in the theater. This is likely due to the 20th anniversary performances expanding the number of seats available. Shows that had very similar distributions of weekly seats sold, such as the pair of Aladdin/The Lion King and & Juliet/SIX: The Musical have very similar numbers of seats in their respective theaters. Most data points for & Juliet are actually hidden under the SIX: The Musical points. 
+
+To take into account the number of seats in the theater into our analysis of the weekly seats sold by show, the difference between each point and the line of best fit can be studied. This measurement is known as the residual. The line of best fit can be considered the expected number of weekly seats sold based on theater size. If a point is below the line of best fit, the residual will be negative, if it is above, the residual will be positive. A larger postiive residual means that the show sold more seats than expected given the size of the theater. This measurement is very similar to the percentage capacity of the theater. 
+
+![Boxplot of the residual of weekly seats sold by Broadway show](/Users/katherine/Documents/teaching/lessons/literacy/boxplot-broadway/outputs/figures/boxplot_2.png){#fig-boxplot-2}
+
+Looking at a box and whisker plot (@fig-boxplot-2) of the weekly seats sold residual by Broadway show, Hamilton sells the most tickets relative to its theater size. This amounts to 10,464 median weekly tickets sold, with a theater size of 1,324, and median residual of 820. The median residual of 820 means that Hamilton sells an additional 820 weekly tickets more than would be expected given the size of the theater. Neither of the two Disney Broadway shows, Aladdin and The Lion King, rank in the top 6 for tickets sold once theater size is taken into account. Both musicals are in very large theaters, so it may be more challenging for them to sell more tickets. On the first box and whisker plot (@fig-boxplot-1), Hadestown is third from the bottom in terms of median weekly tickets sold. On the second box and whisker plot, Hadestown jumps to second in terms of the weekly tickets sold residual. Hadestown has the smallest theater of all the shows considered in this analysis with 918 seats, but routinely sells 734 tickets a week above expectation. 
+
+Wicked drops from first place to sixth place, with only a median of only 353 seats above expectations sold weekly. There are two clear positive outliers on the Wicked box and whisker plot, likely from the two 20th anniversary shows. Wicked also has the most negative outliers, but other shows sell further below expectation. Aladdin, Harry Potter and the Cursed Child, and A Beautiful Noise all have median weekly seats sold residuals below zero. This means that at least 50% of the time, these shows sell fewer seats than expected given theater size. This does not mean that these shows are necessarily unprofitable, just that they could sell more tickets given their theater size. 
+
+
+
+# Conclusion

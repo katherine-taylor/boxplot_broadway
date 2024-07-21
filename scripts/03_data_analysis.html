@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.2.313">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Katherine Taylor">
+<meta name="dcterms.date" content="2024-07-20">
+
+<title>What Broadway shows are really filling their seats?</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1.6em;
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="03_data_analysis_files/libs/clipboard/clipboard.min.js"></script>
+<script src="03_data_analysis_files/libs/quarto-html/quarto.js"></script>
+<script src="03_data_analysis_files/libs/quarto-html/popper.min.js"></script>
+<script src="03_data_analysis_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="03_data_analysis_files/libs/quarto-html/anchor.min.js"></script>
+<link href="03_data_analysis_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="03_data_analysis_files/libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="03_data_analysis_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="03_data_analysis_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="03_data_analysis_files/libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="fullcontent">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">What Broadway shows are really filling their seats?</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Katherine Taylor </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">July 20, 2024</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+</header>
+
+<section id="introduction" class="level1">
+<h1>Introduction</h1>
+<ul>
+<li>Broadway shows make money through ticket income</li>
+<li>Successful shows tend to sell more tickets</li>
+<li>I’m looking at shows that ran all of last year (as defined by broadway season), and how many tickets they sold</li>
+</ul>
+<section id="research-question" class="level2">
+<h2 class="anchored" data-anchor-id="research-question">Research Question</h2>
+<p>My research question is: which broadway shows have the highest average attendance?</p>
+<ul>
+<li>I hypothesize that the disney shows on broadway (Lion King and Aladdin) have the highest ticket sales</li>
+</ul>
+</section>
+<section id="fine-feasible-interesting-novel-ethical" class="level2">
+<h2 class="anchored" data-anchor-id="fine-feasible-interesting-novel-ethical">FINE (Feasible, Interesting, Novel, Ethical)</h2>
+<ul>
+<li>Feasible: I can get data from playbill</li>
+<li>Interesting: I like musicals</li>
+<li>Novel: analysis like this has been done before, but I’m learning how to do something new</li>
+<li>Ethical: publicly available data, some question of scraping it but I checked the site’s robots.txt</li>
+</ul>
+</section>
+</section>
+<section id="data-collection" class="level1">
+<h1>Data Collection</h1>
+<ul>
+<li>Data scraped from playbill.com</li>
+<li>Used R package rvest to get tables for each week of the 2023-2024 season</li>
+<li>Added column names, fixed average columns, changed data types</li>
+</ul>
+<section id="data-organization" class="level2">
+<h2 class="anchored" data-anchor-id="data-organization">Data Organization</h2>
+<ul>
+<li>Original dataset: 2 character columns, 10 numeric columns</li>
+<li>1471 rows, each indicating a week for a specific broadway show</li>
+<li>Variables: show, theater, week_gross, diff_gross, avg_ticket, seats_sold, performances, p_cap, diff_p_cap, top_ticket, theater_seats</li>
+<li>Variables of interest are show, seats_sold, and theater_seats</li>
+<li>Too many shows in the dataset to look at all of them, so chose shows that had been running for all 52 weeks of the season, which was 12 shows</li>
+<li>Shows in question are Wicked, Aladdin, The Lion King, Harry Potter and the Cursed Child, Hamilton, MJ The Musical, Moulin Rouge! The Musical, The Book of Mormon, &amp; Juliet, SIX: The Musical, Hadestown, Chicago, and A Beautiful Noise: The Neil Diamond Musical</li>
+</ul>
+</section>
+</section>
+<section id="data-representation" class="level1">
+<h1>Data Representation</h1>
+<ul>
+<li>Created two boxplots and one scatterplot</li>
+<li>First boxplot: weekly seats sold by show, chose because it was categorical by numerical data and wanted to see the five number summary, also can directly compare data</li>
+<li>Scatterplot: wanted to look at two numerical variables, number of seats in theater and seats sold, where seats sold was the dependent variable and the independent variable of seats in the theater, added line of best fit in blue</li>
+<li>Second boxplot: the residual of weekly seats sold by show, boxplot for same reasons as above, but different y axis</li>
+<li>Put categorical variable on the y-axis because of the long show names</li>
+<li>Boxplots are ordered by median number of seats sold, or seats sold residual</li>
+</ul>
+</section>
+<section id="data-analysis" class="level1">
+<h1>Data Analysis</h1>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-boxplot-1" class="quarto-figure quarto-figure-center anchored">
+<figure class="figure">
+<p><img src="03_data_analysis_files/figure-html/fig-boxplot-1-1.png" class="img-fluid figure-img" width="672"></p>
+<p></p><figcaption class="figure-caption">Figure&nbsp;1: Boxplot of weekly seats sold by Broadway show</figcaption><p></p>
+</figure>
+</div>
+</div>
+</div>
+<p>&lt;&lt; Need numeric evidence in this paragraph &gt;&gt;</p>
+<ul>
+<li>Headliner: Wicked sold the most seats</li>
+<li>Disney shows are very similar in terms of seats sold</li>
+<li>Drop off after Moulin Rouge, smallest IQR</li>
+<li>&amp;Juliet and SIX: The Musical have virtually identical distributions</li>
+<li>Suprising given what I know about the popularity of specific broadway shows</li>
+<li>Number of tickets sold is a function of theater size, so let’s look at that next</li>
+</ul>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-scatterplot" class="quarto-figure quarto-figure-center anchored">
+<figure class="figure">
+<p><img src="03_data_analysis_files/figure-html/fig-scatterplot-1.png" class="img-fluid figure-img" width="672"></p>
+<p></p><figcaption class="figure-caption">Figure&nbsp;2: Scatterplot showing correlation of number of seats in a theater with weekly seats sold</figcaption><p></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Unsurprisingly, theater size and number of tickets sold is highly correlated</li>
+<li>The majority of shows were in the same theater for the entire 52 weeks, so we see stacks of data</li>
+<li>Some musicials (get evidence) see more variation in seating vs others</li>
+<li>There appears to be a strong positive correlation</li>
+<li>We can use the residuals from our line of best fit (distance from the line) to take into account the number of seats in the theater when looking at number of tickets sold</li>
+<li>This is a process called conditioning</li>
+</ul>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-boxplot-2" class="quarto-figure quarto-figure-center anchored">
+<figure class="figure">
+<p><img src="03_data_analysis_files/figure-html/fig-boxplot-2-1.png" class="img-fluid figure-img" width="672"></p>
+<p></p><figcaption class="figure-caption">Figure&nbsp;3: Boxplot of the residual of weekly seats sold by Broadway Show</figcaption><p></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>When taking theater size into account, Hamilton sells the most tickets, which is on average ___ tickets per week</li>
+<li>Neither of the disney shows are in the top six</li>
+<li>Hadestown jumps from third from the bottom to second, they must be selling on a small theater</li>
+<li>Wicked drops down to 6th, but has two massive outliers (likely the 20th anniversary shows), but a bunch of below expectation outliers as well</li>
+<li>Aladdin, Cursed Child, Chicago, and A Beautiful Noise all sell below expectation given their theater size</li>
+</ul>
+</section>
+<section id="conclusion" class="level1">
+<h1>Conclusion</h1>
+<ul>
+<li>Wicked sells the most tickets not taking into account theater size</li>
+<li>Seats sold is highly correlated with theater size, and by using the residuals of a regression run on seats sold by theater size, we can acccount for this</li>
+<li>Taking theater size into account, Hamilton sells the most tickets</li>
+<li>Hamilton is still really popular even though it is an older musical</li>
+<li>&amp; Juliet is the newest musical to crack the top 6</li>
+<li>We have essentially created a measurement of theater capacity</li>
+<li>Our hypothesis that the disney musicals sold the most tickets is incorrect</li>
+<li>We were unable to get a true picture of our data from just the first histogram</li>
+</ul>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const clipboard = new window.ClipboardJS('.code-copy-button', {
+    target: function(trigger) {
+      return trigger.previousElementSibling;
+    }
+  });
+  clipboard.on('success', function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  });
+  function tippyHover(el, contentFn) {
+    const config = {
+      allowHTML: true,
+      content: contentFn,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start'
+    };
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      return note.innerHTML;
+    });
+  }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+</body></html>

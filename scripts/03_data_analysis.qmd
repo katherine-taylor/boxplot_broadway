@@ -1,0 +1,155 @@
+---
+title: "What Broadway shows are really filling their seats?"
+author: "Katherine Taylor"
+date: today
+format: html
+---
+
+```{r}
+#| label: libraries
+#| include: false
+
+library(tidyverse)
+library(janitor)
+library(here)
+library(skimr)
+library(scales)
+library(MetBrewer)
+```
+
+
+```{r}
+#| label: read in data
+#| include: false
+grosses_52_res <- read_csv(here("outputs","data","grosses_52_res.csv"))
+```
+
+# Introduction
+- Broadway shows make money through ticket income 
+- Successful shows tend to sell more tickets 
+- I'm looking at shows that ran all of last year (as defined by broadway season), and how many tickets they sold
+
+## Research Question
+My research question is: which broadway shows have the highest average attendance? 
+
+- I hypothesize that the disney shows on broadway (Lion King and Aladdin) have the highest ticket sales
+
+## FINE (Feasible, Interesting, Novel, Ethical)
+- Feasible: I can get data from playbill 
+- Interesting: I like musicals
+- Novel: analysis like this has been done before, but I'm learning how to do something new
+- Ethical: publicly available data, some question of scraping it but I checked the site's robots.txt
+
+# Data Collection
+- Data scraped from playbill.com 
+- Used R package rvest to get tables for each week of the 2023-2024 season
+- Added column names, fixed average columns, changed data types
+
+
+## Data Organization
+- Original dataset: 2 character columns, 10 numeric columns
+- 1471 rows, each indicating a week for a specific broadway show
+- Variables: show, theater, week_gross, diff_gross, avg_ticket, seats_sold, performances, p_cap, diff_p_cap, top_ticket, theater_seats
+- Variables of interest are show, seats_sold, and theater_seats
+- Too many shows in the dataset to look at all of them, so chose shows that had been running for all 52 weeks of the season, which was 12 shows
+- Shows in question are Wicked, Aladdin, The Lion King, Harry Potter and the Cursed Child, Hamilton, MJ The Musical, Moulin Rouge! The Musical, The Book of Mormon, & Juliet, SIX: The Musical,  Hadestown, Chicago, and A Beautiful Noise: The Neil Diamond Musical
+
+# Data Representation
+- Created two boxplots and one scatterplot
+- First boxplot: weekly seats sold by show, chose because it was categorical by numerical data and wanted to see the five number summary, also can directly compare data
+- Scatterplot: wanted to look at two numerical variables, number of seats in theater and seats sold, where seats sold was the dependent variable and the independent variable of seats in the theater, added line of best fit in blue
+- Second boxplot: the residual of weekly seats sold by show, boxplot for same reasons as above, but different y axis
+- Put categorical variable on the y-axis because of the long show names
+- Boxplots are ordered by median number of seats sold, or seats sold residual
+
+# Data Analysis
+
+```{r}
+#| label: fig-boxplot-1
+#| fig-cap: "Boxplot of weekly seats sold by Broadway show"
+#| echo: false
+box_plot_1 <- grosses_52_res |> 
+    # create plot
+    ggplot(aes(x = seats_sold, y = reorder(show, seats_sold, FUN = median))) +
+    stat_boxplot(geom ='errorbar') +
+    geom_boxplot() +
+    # modify plot
+    scale_y_discrete(labels = label_wrap(20)) +
+    theme_light() +
+    labs(x = "Weekly Seats Sold", y = "Broadway Show", title = str_wrap("Wicked has the highest average attendance of all 52 week Broadway shows",60), subtitle = "Weekly seats sold by show", caption = "Data from broadwayleague.com, shows with 52 weeks of running only")
+
+box_plot_1
+
+ggsave(here("outputs","figures","boxplot_1.png"),width = 7.5, height = 5)
+```
+
+<< Need numeric evidence in this paragraph >>
+
+- Headliner: Wicked sold the most seats
+- Disney shows are very similar in terms of seats sold
+- Drop off after Moulin Rouge, smallest IQR
+- &Juliet and SIX: The Musical have virtually identical distributions 
+- Suprising given what I know about the popularity of specific broadway shows
+- Number of tickets sold is a function of theater size, so let's look at that next
+
+```{r}
+#| label: fig-scatterplot
+#| fig-cap: "Scatterplot showing correlation of number of seats in a theater with weekly seats sold"
+#| echo: false
+#| message: false
+scatterplot <- grosses_52_res |> 
+    ggplot(aes(x = theater_seats, y = seats_sold)) +
+    geom_point(aes(color = show)) +
+    scale_color_manual(values = met.brewer("Signac"))+
+    geom_smooth(method = lm, se = TRUE) +
+    theme_light() +
+    labs(x = "Number of Seats in Theater", y = "Weekly Seats Sold", title = "Seats sold is highly correlated with seats in the theater ", subtitle = "Weekly seats sold by seats in theater", caption = "Data from broadwayleague.com, shows with 52 weeks of running only", color = "Broadway show")
+
+scatterplot
+
+ggsave(here("outputs","figures","scatterplot.png"), width = 7.5, height = 5)
+```
+
+- Unsurprisingly, theater size and number of tickets sold is highly correlated
+- The majority of shows were in the same theater for the entire 52 weeks, so we see stacks of data
+- Some musicials (get evidence) see more variation in seating vs others
+- There appears to be a strong positive correlation
+- We can use the residuals from our line of best fit (distance from the line) to take into account the number of seats in the theater when looking at number of tickets sold
+- This is a process called conditioning
+
+
+```{r}
+#| label: fig-boxplot-2
+#| fig-cap: "Boxplot of the residual of weekly seats sold by Broadway Show"
+#| echo: false
+
+box_plot_2 <- grosses_52_res |> 
+    ggplot(aes(x = seats_sold_res, y = reorder(show, seats_sold_res, FUN = median))) +
+    stat_boxplot(geom ='errorbar') +
+    geom_boxplot() +
+    geom_vline(xintercept = 0, color = "red")+
+    scale_y_discrete(labels = label_wrap(20)) +
+    theme_light() +
+    labs(x = "Weekly Seats Sold (Residual)", y = "Broadway Show", title = "Taking theater size into account, Hamilton sells the most tickets", subtitle = "Weekly seats sold by show, conditioned on theater size", caption = "Data from broadwayleague.com, shows with 52 weeks of running only")
+
+box_plot_2
+
+ggsave(here("outputs","figures","boxplot_2.png"), width = 7.5, height = 5)
+```
+
+- When taking theater size into account, Hamilton sells the most tickets, which is on average ___ tickets per week
+- Neither of the disney shows are in the top six
+- Hadestown jumps from third from the bottom to second, they must be selling on a small theater
+- Wicked drops down to 6th, but has two massive outliers (likely the 20th anniversary shows), but a bunch of below expectation outliers as well
+- Aladdin, Cursed Child, Chicago, and A Beautiful Noise all sell below expectation given their theater size
+
+ 
+# Conclusion
+- Wicked sells the most tickets not taking into account theater size
+- Seats sold is highly correlated with theater size, and by using the residuals of a regression run on seats sold by theater size, we can acccount for this
+- Taking theater size into account, Hamilton sells the most tickets
+- Hamilton is still really popular even though it is an older musical
+- & Juliet is the newest musical to crack the top 6
+- We have essentially created a measurement of theater capacity
+- Our hypothesis that the disney musicals sold the most tickets is incorrect
+- We were unable to get a true picture of our data from just the first histogram
