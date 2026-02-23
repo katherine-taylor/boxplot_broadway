@@ -31,6 +31,10 @@ skim(grosses_df)
 ```
 
 ```{r}
+head(grosses_df,20) |>  write_csv(here("outputs/data/grosses_20.csv"))
+```
+
+```{r}
 #| label: basic boxplot
 
 grosses_df |> 
